@@ -87,34 +87,6 @@ $files.Insert(0,$setup)
 $records = @($files | ForEach-Object { @{name=$_.Name;bytes=$_.Length;sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()} })
 $manifest = @{version=$version;commit=$sourceRevision;files=$records}
 $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $releaseRoot ('TwistForge-Desktop-'+$version+'-checksums.json')) -Encoding utf8
-# Installed RG2 1.6 clients pin the legacy repository and exact asset names.
-# Publish these aliases only on that compatibility channel; the program bytes,
-# source revision, installation identity and profile are exactly the same.
-$legacyRecords = @($files | ForEach-Object {
-    $canonical = $_
-    $legacyName = $canonical.Name -replace '^TwistForge-Desktop-', 'RG2-Desktop-'
-    $legacyPath = Join-Path $releaseRoot $legacyName
-    $expectedHash = (Get-FileHash -LiteralPath $canonical.FullName -Algorithm SHA256).Hash
-    if (Test-Path -LiteralPath $legacyPath) {
-        if ((Get-FileHash -LiteralPath $legacyPath -Algorithm SHA256).Hash -ne $expectedHash) {
-            throw ('Existing compatibility asset has different bytes: '+$legacyName)
-        }
-    } else {
-        # Both release names are immutable. Prefer one set of bytes on NTFS.
-        try { New-Item -ItemType HardLink -Path $legacyPath -Target $canonical.FullName -ErrorAction Stop | Out-Null }
-        catch {
-            if (Test-Path -LiteralPath $legacyPath) { throw }
-            Copy-Item -LiteralPath $canonical.FullName -Destination $legacyPath
-        }
-    }
-    $legacy = Get-Item -LiteralPath $legacyPath
-    if ($legacy.Length -ne $canonical.Length -or (Get-FileHash -LiteralPath $legacyPath -Algorithm SHA256).Hash -ne $expectedHash) {
-        throw ('Compatibility asset verification failed: '+$legacyName)
-    }
-    @{name=$legacyName;bytes=$legacy.Length;sha256=$expectedHash.ToLowerInvariant()}
-})
-@{version=$version;commit=$sourceRevision;files=$legacyRecords} | ConvertTo-Json -Depth 5 |
-    Set-Content -LiteralPath (Join-Path $releaseRoot ('RG2-Desktop-'+$version+'-checksums.json')) -Encoding utf8
 if (!$dirty) {
     # Never include this local inventory in the public artifact list.
     $inventory = [ordered]@{}
