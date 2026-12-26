@@ -46,7 +46,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 #if COURSE_PREVIEW
-        Title = "TwistForge · Тренажёры · Тестовая сборка";
+        Title = "TwistForge · Скьюбы · Тестовая сборка";
 #endif
         updater = new ReleaseUpdater(DataDirectory, CurrentAppVersion);
         updater.StatusChanged += PostUpdateStatus;
@@ -177,7 +177,7 @@ public partial class MainWindow : Window
             };
 
 #if COURSE_PREVIEW
-            core.Navigate($"https://{LocalHost}/index.html#view=tools");
+            core.Navigate($"https://{LocalHost}/index.html#view=phase&id=MAIN_SKEWB");
 #else
             core.Navigate($"https://{LocalHost}/index.html");
 #endif
