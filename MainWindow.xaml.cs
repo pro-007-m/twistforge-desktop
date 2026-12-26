@@ -36,7 +36,11 @@ public partial class MainWindow : Window
         string? isolatedDirectory = Environment.GetEnvironmentVariable("RG2_DESKTOP_DATA_DIRECTORY");
         return !string.IsNullOrWhiteSpace(isolatedDirectory) && Path.IsPathFullyQualified(isolatedDirectory)
             ? Path.GetFullPath(isolatedDirectory)
+#if COURSE_PREVIEW
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TwistForge Mods Preview");
+#else
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RG2 Desktop");
+#endif
     }
 
     [DllImport("dwmapi.dll")]
@@ -46,7 +50,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 #if COURSE_PREVIEW
-        Title = "TwistForge · Скьюбы · Тестовая сборка";
+        Title = "TwistForge · Модификации 3×3 · Тестовая сборка";
 #endif
         updater = new ReleaseUpdater(DataDirectory, CurrentAppVersion);
         updater.StatusChanged += PostUpdateStatus;
@@ -177,7 +181,7 @@ public partial class MainWindow : Window
             };
 
 #if COURSE_PREVIEW
-            core.Navigate($"https://{LocalHost}/index.html#view=phase&id=MAIN_SKEWB");
+            core.Navigate($"https://{LocalHost}/index.html#view=phase&id=MAIN_OTHER3X3");
 #else
             core.Navigate($"https://{LocalHost}/index.html");
 #endif
