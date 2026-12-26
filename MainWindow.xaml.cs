@@ -46,7 +46,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 #if COURSE_PREVIEW
-        Title = "TwistForge · Додекаэдры · Тестовая сборка";
+        Title = "TwistForge · Тренажёры · Тестовая сборка";
 #endif
         updater = new ReleaseUpdater(DataDirectory, CurrentAppVersion);
         updater.StatusChanged += PostUpdateStatus;
@@ -97,7 +97,7 @@ public partial class MainWindow : Window
                     JsonElement data = json.RootElement;
                     if (data.ValueKind != JsonValueKind.Object || !data.TryGetProperty("type", out JsonElement type) || type.ValueKind != JsonValueKind.String) return;
                     string? command = type.GetString();
-                    if (command is "puzzle-focus" or "export-puzzle" or "import-puzzle" or "export-review" or "import-review")
+                    if (command is "export-training" or "import-training" or "puzzle-focus" or "export-puzzle" or "import-puzzle" or "export-review" or "import-review")
                     {
                         if (!IsUpdateMessageSource(message.Source)) return;
                         if (command == "puzzle-focus")
@@ -106,6 +106,7 @@ public partial class MainWindow : Window
                                 core.Settings.AreBrowserAcceleratorKeysEnabled = !enabled.GetBoolean();
                         }
                         else if (command is "export-review" or "import-review") await ReviewDocumentAsync(command, data);
+                        else if (command is "export-training" or "import-training") await TrainingDocumentAsync(command, data);
                         else await PuzzleDocumentAsync(command, data);
                         return;
                     }
@@ -176,7 +177,7 @@ public partial class MainWindow : Window
             };
 
 #if COURSE_PREVIEW
-            core.Navigate($"https://{LocalHost}/index.html#view=phase&id=MAIN_DODECA");
+            core.Navigate($"https://{LocalHost}/index.html#view=tools");
 #else
             core.Navigate($"https://{LocalHost}/index.html");
 #endif
@@ -213,6 +214,42 @@ public partial class MainWindow : Window
     private static bool IsUpdateMessageSource(string value) =>
         Uri.TryCreate(value, UriKind.Absolute, out Uri? uri) && IsLocalUri(value) &&
         uri.IsDefaultPort && uri.UserInfo.Length == 0 && uri.AbsolutePath == "/index.html";
+
+    private async Task TrainingDocumentAsync(string command, JsonElement data)
+    {
+        if (documentPickerOpen) return;
+        documentPickerOpen = true;
+        const int limit = 8 * 1024 * 1024;
+        const string filter = "Прогресс TwistForge (*.json)|*.json";
+        try
+        {
+            if (command == "export-training")
+            {
+                if (!data.TryGetProperty("text", out var value) || value.ValueKind != JsonValueKind.String) return;
+                var text = value.GetString()!;
+                if (System.Text.Encoding.UTF8.GetByteCount(text) > limit) throw new IOException();
+                using var doc = JsonDocument.Parse(text);
+                if (!doc.RootElement.TryGetProperty("scope", out var scope) || scope.GetString() != "training") throw new JsonException();
+                SaveFileDialog dialog = new() { Title = "Сохранить прогресс", Filter = filter, FileName = "TwistForge-progress.json", AddExtension = true, DefaultExt = ".json" };
+                if (dialog.ShowDialog(this) != true) return;
+                await File.WriteAllTextAsync(dialog.FileName, text);
+                await PuzzleToastAsync("Прогресс сохранён.");
+            }
+            else
+            {
+                OpenFileDialog dialog = new() { Title = "Загрузить прогресс", Filter = filter, Multiselect = false };
+                if (dialog.ShowDialog(this) != true) return;
+                if (new FileInfo(dialog.FileName).Length > limit) throw new IOException();
+                var text = await File.ReadAllTextAsync(dialog.FileName);
+                if (!disposed) await Browser.CoreWebView2.ExecuteScriptAsync("window.TwistForgeTraining?.receiveImport(" + JsonSerializer.Serialize(text) + ")");
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
+        {
+            await PuzzleToastAsync("Не удалось открыть или сохранить файл прогресса. Проверьте формат и размер до 8 МБ.");
+        }
+        finally { documentPickerOpen = false; }
+    }
 
     private async Task PuzzleDocumentAsync(string command, JsonElement data)
     {
