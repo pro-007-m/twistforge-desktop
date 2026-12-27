@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 
 const desktop = resolve(import.meta.dirname, '..');
-const mobile = resolve(desktop, '../rg2-mobile');
+const mobile = resolve(desktop, '../twistforge-mobile');
 const modules = (await readdir(join(desktop, 'data/blind'))).sort();
 const tests = (await readdir(join(desktop, 'tests'))).filter(name => /^blind-.*\.test\.mjs$/.test(name));
 const paths = [
