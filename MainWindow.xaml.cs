@@ -37,7 +37,7 @@ public partial class MainWindow : Window
         return !string.IsNullOrWhiteSpace(isolatedDirectory) && Path.IsPathFullyQualified(isolatedDirectory)
             ? Path.GetFullPath(isolatedDirectory)
 #if COURSE_PREVIEW
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TwistForge Mods Preview");
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TwistForge Other Preview");
 #else
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RG2 Desktop");
 #endif
@@ -50,7 +50,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 #if COURSE_PREVIEW
-        Title = "TwistForge · Модификации 3×3 · Тестовая сборка";
+        Title = "TwistForge · Другие головоломки · Тестовая сборка";
 #endif
         updater = new ReleaseUpdater(DataDirectory, CurrentAppVersion);
         updater.StatusChanged += PostUpdateStatus;
@@ -181,7 +181,7 @@ public partial class MainWindow : Window
             };
 
 #if COURSE_PREVIEW
-            core.Navigate($"https://{LocalHost}/index.html#view=phase&id=MAIN_OTHER3X3");
+            core.Navigate($"https://{LocalHost}/index.html#view=phase&id=MAIN_OTHER");
 #else
             core.Navigate($"https://{LocalHost}/index.html");
 #endif

@@ -1,8 +1,9 @@
 {
   "name": "twistforge-desktop",
-  "version": "1.25.0",
+  "version": "1.26.0",
   "private": true,
   "scripts": {
+    "test:other": "node --test tests/other-*.test.mjs",
     "test:mods": "node --test tests/mods-*.test.mjs",
     "test:skewb": "node --test tests/skewb-*.test.mjs",
     "test:training": "node --test tests/training-*.test.mjs",
