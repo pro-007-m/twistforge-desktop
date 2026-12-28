@@ -24,3 +24,7 @@ This component's notice does not assign a new license to pre-existing lessons, d
 ## Library content
 
 These component notices do not change the ownership or license of the pre-existing RG2 lessons, diagrams, algorithms or other data. The reference Magic Cube Puzzle 3D APKS was examined as an input to a separate research process; its executable code, artwork, models, audio and other assets are not part of this distribution.
+
+## Trainer reference data
+
+Russian PLL aliases, blindfold alphabets and sticker mapping retain the historical RG2F 4.241017.6 reference (Rozov Anton, https://github.com/Tohaman/RG2.kotlin.new). Legacy lesson pages and bundled illustrations have been retired. Existing identifiers are retained for compatibility.

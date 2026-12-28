@@ -7,7 +7,7 @@ const { JSDOM } = require('jsdom');
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('Settings show current app version and local controls while original credits remain accessible as source material', async () => {
+test('Settings show current app version and local controls while saved About links open the TwistForge introduction', async () => {
   const dom = new JSDOM(read('data/index.html'), { url: 'https://rg2.test/', runScripts: 'outside-only', pretendToBeVisual: true });
   const { window } = dom;
   try {
@@ -19,7 +19,7 @@ test('Settings show current app version and local controls while original credit
     assert.equal(await window.RG2App.ready, true);
     window.RG2App.navigate({ type: 'settings' });
     const settings = window.document.querySelector('.settings-layout');
-    assert.ok(settings.textContent.includes('TwistForge · Desktop 1.28.0'));
+    assert.ok(settings.textContent.includes('TwistForge · Desktop 1.29.0'));
     assert.ok(!/RG2F|RubicsGuide|автор/i.test(settings.textContent));
     assert.equal(settings.querySelectorAll('[data-open-item]').length, 0);
     assert.equal(settings.querySelectorAll('input[name="theme"]').length, 3);
@@ -29,7 +29,7 @@ test('Settings show current app version and local controls while original credit
     assert.ok(window.RG2App.items.has('ABOUT-0'));
     window.RG2App.openItem('ABOUT-0');
     assert.ok(window.document.querySelector('#article-body').textContent.trim().length > 100);
-    assert.ok(window.document.querySelector('.article-source').textContent.includes('RubicsGuide'));
+    assert.ok(window.document.querySelector('.article-source').textContent.includes('TwistForge'));
   } finally { dom.window.close(); }
 });
 
@@ -293,7 +293,7 @@ test('Native update status is safely rendered, versioned and recoverable after i
   const node = id => app.window.document.querySelector('#' + id);
   try {
     app.nativeMessage({ type: 'update-status', status: 'unknown', currentVersion: '999.0.0', version: '999.0.0', message: 'ignored' });
-    assert.ok(node('update-current-version').textContent.includes('1.28.0'));
+    assert.ok(node('update-current-version').textContent.includes('1.29.0'));
     app.nativeMessage({ type: 'update-status', status: 'available', currentVersion: '1.5.0', version: '1.5.1-beta', message: '<img src=x onerror=alert(1)>' });
     assert.equal(node('update-install').hidden, true);
     assert.equal(node('update-status').querySelector('img'), null);

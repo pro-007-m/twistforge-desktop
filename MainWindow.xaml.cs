@@ -37,7 +37,7 @@ public partial class MainWindow : Window
         return !string.IsNullOrWhiteSpace(isolatedDirectory) && Path.IsPathFullyQualified(isolatedDirectory)
             ? Path.GetFullPath(isolatedDirectory)
 #if COURSE_PREVIEW
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TwistForge", "Patterns Lab");
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TwistForge", "Library Lab");
 #else
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RG2 Desktop");
 #endif
@@ -50,7 +50,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 #if COURSE_PREVIEW
-        Title = "TwistForge · Узоры · Тестовая сборка";
+        Title = "TwistForge · Библиотека · Тестовая сборка";
 #endif
         updater = new ReleaseUpdater(DataDirectory, CurrentAppVersion);
         updater.StatusChanged += PostUpdateStatus;
@@ -181,7 +181,7 @@ public partial class MainWindow : Window
             };
 
 #if COURSE_PREVIEW
-            core.Navigate($"https://{LocalHost}/index.html#view=phase&id=PATTERNS");
+            core.Navigate($"https://{LocalHost}/index.html#view=search");
 #else
             core.Navigate($"https://{LocalHost}/index.html");
 #endif
@@ -234,14 +234,15 @@ public partial class MainWindow : Window
                 if (System.Text.Encoding.UTF8.GetByteCount(text) > limit) throw new IOException();
                 using var doc = JsonDocument.Parse(text);
                 if (!doc.RootElement.TryGetProperty("scope", out var scope) || scope.GetString() != "training") throw new JsonException();
-                SaveFileDialog dialog = new() { Title = "Сохранить прогресс", Filter = filter, FileName = "TwistForge-progress.json", AddExtension = true, DefaultExt = ".json" };
+                bool libraryOnly = doc.RootElement.TryGetProperty("format", out var format) && format.GetString() == "twistforge-library";
+                SaveFileDialog dialog = new() { Title = libraryOnly ? "Сохранить библиотеку" : "Сохранить прогресс", Filter = filter, FileName = libraryOnly ? "TwistForge-library.json" : "TwistForge-progress.json", AddExtension = true, DefaultExt = ".json" };
                 if (dialog.ShowDialog(this) != true) return;
                 await File.WriteAllTextAsync(dialog.FileName, text);
-                await PuzzleToastAsync("Прогресс сохранён.");
+                await PuzzleToastAsync(libraryOnly ? "Библиотека сохранена." : "Прогресс сохранён.");
             }
             else
             {
-                OpenFileDialog dialog = new() { Title = "Загрузить прогресс", Filter = filter, Multiselect = false };
+                OpenFileDialog dialog = new() { Title = "Загрузить библиотеку или прогресс", Filter = filter, Multiselect = false };
                 if (dialog.ShowDialog(this) != true) return;
                 if (new FileInfo(dialog.FileName).Length > limit) throw new IOException();
                 var text = await File.ReadAllTextAsync(dialog.FileName);
